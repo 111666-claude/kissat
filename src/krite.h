@@ -4,6 +4,6 @@
 #include <stdio.h>
 
 struct kissat;
-void kissat_write_dimacs (struct kissat *, FILE *);
+void kissat_write_dimacs (struct kissat *, FILE *, int solve_result);
 
 #endif

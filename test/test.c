@@ -456,6 +456,7 @@ int main (int argc, char **argv) {
   SCHEDULE (init);
   SCHEDULE (add);
   SCHEDULE (file);
+  SCHEDULE (atomic);
   SCHEDULE (parse);
   SCHEDULE (usage);
   SCHEDULE (main);

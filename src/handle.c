@@ -8,6 +8,15 @@ static void (*handler) (int);
 static volatile int caught_signal;
 static volatile bool handler_set;
 
+static kissat_signal_cleanup_function signal_cleanup;
+static void *signal_cleanup_state;
+
+void kissat_set_signal_cleanup (kissat_signal_cleanup_function cleanup,
+                                void *state) {
+  signal_cleanup = cleanup;
+  signal_cleanup_state = state;
+}
+
 // clang-format off
 
 #define SIGNAL(SIG) \
@@ -37,6 +46,8 @@ static void catch_signal (int sig) {
   assert (handler_set);
   assert (handler);
   handler (sig);
+  if (signal_cleanup)
+    signal_cleanup (signal_cleanup_state);
   kissat_reset_signal_handler ();
   raise (sig);
 }

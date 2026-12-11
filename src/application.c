@@ -1,4 +1,5 @@
 #include "application.h"
+#include "atomic.h"
 #include "check.h"
 #include "colors.h"
 #include "config.h"
@@ -767,6 +768,19 @@ static void print_limits (application *application) {
 
 #endif
 
+typedef struct dimacs_rewrite_state dimacs_rewrite_state;
+
+struct dimacs_rewrite_state {
+  kissat *solver;
+  int result;
+};
+
+static bool write_dimacs_atomic_callback (void *state, FILE *file) {
+  dimacs_rewrite_state *rewrite = state;
+  kissat_write_dimacs (rewrite->solver, file, rewrite->result);
+  return !ferror (file);
+}
+
 static int run_application (kissat *solver, int argc, char **argv,
                             bool *cancel_alarm_ptr) {
   *cancel_alarm_ptr = false;
@@ -843,22 +857,46 @@ static int run_application (kissat *solver, int argc, char **argv,
     }
   }
   if (application.output_path) {
-    // TODO want to use 'struct file' from 'file.h'?
     const char *path = application.output_path;
-    bool close_file;
-    FILE *file;
     if (!strcmp (path, "-")) {
-      close_file = false;
-      file = stdout;
-    } else {
-      close_file = true;
-      file = fopen (path, "w");
-      if (!file)
+      kissat_write_dimacs (solver, stdout, res);
+      if (fflush (stdout) != 0 || ferror (stdout)) {
+        kissat_error ("failed writing DIMACS to '<stdout>'");
+        return 1;
+      }
+    } else if (!strcmp (path, "/dev/null")) {
+      // /dev/null is not a generation snapshot and has no concurrent
+      // readers; keep the direct write for this special target.
+      FILE *null_file = fopen (path, "w");
+      if (!null_file)
         ERROR ("could not write DIMACS file '%s'", path);
+      kissat_write_dimacs (solver, null_file, res);
+      if (fclose (null_file) != 0)
+        ERROR ("failed closing DIMACS file '%s'", path);
+    } else {
+      // Reject an unwritable target before touching the previous generation
+      // so that a failed rewrite leaves the old snapshot complete.
+      if (!kissat_file_writable (path)) {
+        kissat_error ("cannot rewrite DIMACS file '%s': target is not "
+                      "writable",
+                      path);
+        return 1;
+      }
+      dimacs_rewrite_state rewrite_state = {solver, res};
+      char atomic_error[256];
+      if (!kissat_atomic_write_file (path, write_dimacs_atomic_callback,
+                                     &rewrite_state, atomic_error,
+                                     sizeof atomic_error)) {
+        kissat_error ("could not atomically rewrite DIMACS file '%s': %s",
+                      path, atomic_error);
+        return 1;
+      }
+#ifndef QUIET
+      kissat_message (solver,
+                      "atomically wrote simplified DIMACS formula to '%s'",
+                      path);
+#endif
     }
-    kissat_write_dimacs (solver, file);
-    if (close_file)
-      fclose (file);
   }
 #ifndef QUIET
   kissat_print_statistics (solver);
