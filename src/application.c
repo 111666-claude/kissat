@@ -3,6 +3,7 @@
 #include "colors.h"
 #include "config.h"
 #include "error.h"
+#include "handle.h"
 #include "internal.h"
 #include "keatures.h"
 #include "krite.h"
@@ -12,7 +13,9 @@
 #include "resources.h"
 #include "witness.h"
 
+#include <errno.h>
 #include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -26,6 +29,7 @@ struct application {
   const char *output_path;
 #ifndef NPROOFS
   const char *proof_path;
+  char *proof_temporary;
   file proof_file;
   int binary;
 #endif
@@ -673,10 +677,15 @@ static bool write_proof (application *application) {
   if (!strcmp (path, "-")) {
     binary = false;
     kissat_write_already_open_file (file, stdout, "<stdout>");
-  } else if (!kissat_open_to_write_file (file, path))
+  } else if (!kissat_open_temporary_to_write_file (
+                 file, path, &application->proof_temporary))
     ERROR ("failed to open and write proof to '%s'", path);
   else if (application->binary < 0)
     binary = false;
+  // Make sure a signal killing the process does not leave the temporary
+  // proof visible on disk.
+  if (application->proof_temporary)
+    kissat_set_signal_cleanup_path (application->proof_temporary);
   kissat_init_proof (application->solver, file, binary);
 #ifndef QUIET
   kissat *solver = application->solver;
@@ -685,17 +694,50 @@ static bool write_proof (application *application) {
                   file->close ? "opened and " : "",
                   file->compressed ? "compressed " : "");
   kissat_line (solver);
-  kissat_message (solver, "  %s", file->path);
+  kissat_message (solver, "  %s", path);
 #endif
   return true;
 }
 
-static void close_proof (application *application) {
+static void discard_temporary_proof (application *application) {
+  char *temporary = application->proof_temporary;
+  if (!temporary)
+    return;
+  application->proof_temporary = 0;
+  kissat_clear_signal_cleanup_path ();
+  if (unlink (temporary) && errno != ENOENT)
+    kissat_warning (application->solver,
+                    "failed to remove temporary proof '%s'", temporary);
+  free (temporary);
+}
+
+static void close_proof (application *application, int res) {
   const char *path = application->proof_path;
   if (!path)
     return;
   kissat_release_proof (application->solver);
   kissat_close_file (&application->proof_file);
+  if (!strcmp (path, "-"))
+    return;
+  // Only a complete SAT or UNSAT result produces a valid proof.  On
+  // UNKNOWN, termination or cancellation the partial temporary file is
+  // discarded and an existing proof at 'path' is left untouched.
+  if (res != 10 && res != 20) {
+    discard_temporary_proof (application);
+    return;
+  }
+  char *temporary = application->proof_temporary;
+  assert (temporary);
+  application->proof_temporary = 0;
+  kissat_clear_signal_cleanup_path ();
+  if (rename (temporary, path)) {
+    int saved_errno = errno;
+    if (unlink (temporary) && errno != ENOENT)
+      saved_errno = errno;
+    errno = saved_errno;
+    kissat_fatal ("failed to publish proof '%s'", path);
+  }
+  free (temporary);
 }
 
 #endif
@@ -793,7 +835,7 @@ static int run_application (kissat *solver, int argc, char **argv,
 #endif
   if (!parse_input (&application)) {
 #ifndef NPROOFS
-    close_proof (&application);
+    close_proof (&application, 0);
 #endif
     return 1;
   }
@@ -806,7 +848,7 @@ static int run_application (kissat *solver, int argc, char **argv,
 #endif
   int res = kissat_solve (solver);
 #ifndef NPROOFS
-  close_proof (&application);
+  close_proof (&application, res);
 #endif
   kissat_section (solver, "result");
   if (application.output_path && !strcmp (application.output_path, "-")) {

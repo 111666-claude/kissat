@@ -32,6 +32,14 @@ void kissat_write_already_open_file (file *, FILE *, const char *path);
 bool kissat_open_to_read_file (file *, const char *path);
 bool kissat_open_to_write_file (file *, const char *path);
 
+// Open a unique temporary file in the same directory as 'path' for
+// writing.  The caller owns the returned temporary path (allocated with
+// 'malloc') and has to publish it with 'rename' or remove it explicitly.
+// The final 'path' itself is never touched (and thus remains readable)
+// until the caller commits the temporary file atomically.
+bool kissat_open_temporary_to_write_file (file *, const char *path,
+                                          char **temporary_path);
+
 void kissat_close_file (file *);
 
 #ifndef KISSAT_HAS_COMPRESSION

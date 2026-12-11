@@ -6,6 +6,12 @@
 void kissat_init_signal_handler (void (*handler) (int));
 void kissat_reset_signal_handler (void);
 
+// Track the path of a temporary output file.  If the process is
+// terminated by a caught signal the file is removed before the default
+// signal disposition runs, so no partial output is left behind.
+void kissat_set_signal_cleanup_path (const char *path);
+void kissat_clear_signal_cleanup_path (void);
+
 void kissat_init_alarm (void (*handler) (void));
 void kissat_reset_alarm (void);
 

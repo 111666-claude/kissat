@@ -7,6 +7,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <time.h>
 #include <unistd.h>
 
 bool kissat_file_exists (const char *path) {
@@ -292,6 +293,112 @@ bool kissat_open_to_write_file (file *file, const char *path) {
   file->compressed = false;
   file->path = path;
   file->bytes = 0;
+  return true;
+}
+
+#if defined(KISSAT_HAS_COMPRESSION) && !defined(SAFE)
+
+static FILE *open_temporary_compressed_pipe (const char *fmt,
+                                             const char *temporary) {
+  size_t name_len = 0;
+  while (fmt[name_len] && fmt[name_len] != ' ')
+    name_len++;
+  char *name = malloc (name_len + 1);
+  if (!name)
+    return 0;
+  strncpy (name, fmt, name_len);
+  name[name_len] = 0;
+  bool found = kissat_find_executable (name);
+  free (name);
+  if (!found)
+    return 0;
+  char *cmd = malloc (strlen (fmt) + strlen (temporary));
+  if (!cmd)
+    return 0;
+  sprintf (cmd, fmt, temporary);
+  FILE *res = popen (cmd, "w");
+  free (cmd);
+  return res;
+}
+
+#endif
+
+bool kissat_open_temporary_to_write_file (file *file, const char *path,
+                                          char **temporary_path) {
+  assert (path);
+  assert (temporary_path);
+  const char *slash = strrchr (path, '/');
+  const char *base = slash ? slash + 1 : path;
+  // 'dir_prefix' includes the trailing slash (and is empty for a bare
+  // file name in the current working directory).
+  const char *dir_prefix = slash ? path : "";
+  size_t prefix_len = slash ? (size_t) (slash - path) + 1 : 0;
+  size_t base_len = strlen (base);
+  size_t suffix_len = sizeof ".kissat-tmp-18446744073709551615-4294967295";
+  size_t size = prefix_len + base_len + suffix_len;
+  char *temporary = malloc (size);
+  if (!temporary)
+    return false;
+  unsigned random_state = (unsigned) getpid () ^
+                          (unsigned) (uintptr_t) &temporary ^
+                          (unsigned) time (0);
+#if defined(KISSAT_HAS_COMPRESSION) && !defined(SAFE)
+#define WRITE_TEMPORARY_PIPE(SUFFIX, CMD) \
+  do { \
+    if (kissat_has_suffix (path, SUFFIX)) { \
+      for (unsigned attempt = 0; attempt < 64; attempt++) { \
+        random_state = random_state * 1103515245u + 12345u; \
+        snprintf (temporary, size, "%.*s%s.kissat-tmp-%u-%u", \
+                  (int) prefix_len, dir_prefix, base, \
+                  (unsigned) getpid (), random_state); \
+        file->file = open_temporary_compressed_pipe (CMD, temporary); \
+        if (!file->file) \
+          break; \
+        file->close = true; \
+        file->reading = false; \
+        file->compressed = true; \
+        file->path = temporary; \
+        file->bytes = 0; \
+        *temporary_path = temporary; \
+        return true; \
+      } \
+      free (temporary); \
+      return false; \
+    } \
+  } while (0)
+  WRITE_TEMPORARY_PIPE (".bz2", "bzip2 -c > %s");
+  WRITE_TEMPORARY_PIPE (".gz", "gzip -c > %s");
+  WRITE_TEMPORARY_PIPE (".lzma", "lzma -c > %s");
+  WRITE_TEMPORARY_PIPE (".7z", "7z a -si %s 2>/dev/null");
+  WRITE_TEMPORARY_PIPE (".xz", "xz -c > %s");
+#endif
+  FILE *opened = 0;
+  for (unsigned attempt = 0; attempt < 64; attempt++) {
+    random_state = random_state * 1103515245u + 12345u;
+    snprintf (temporary, size, "%.*s%s.kissat-tmp-%u-%u", (int) prefix_len,
+              dir_prefix, base, (unsigned) getpid (), random_state);
+    // The 'x' modifier requests exclusive creation (equivalent to
+    // 'O_CREAT | O_EXCL'), so two concurrent runs can never share or
+    // truncate the same temporary file.
+    opened = fopen (temporary, "wx");
+    if (opened)
+      break;
+    if (errno != EEXIST) {
+      free (temporary);
+      return false;
+    }
+  }
+  if (!opened) {
+    free (temporary);
+    return false;
+  }
+  file->file = opened;
+  file->close = true;
+  file->reading = false;
+  file->compressed = false;
+  file->path = temporary;
+  file->bytes = 0;
+  *temporary_path = temporary;
   return true;
 }
 

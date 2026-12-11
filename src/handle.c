@@ -3,6 +3,32 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <unistd.h>
+
+// Path of a temporary output file which must not survive termination by
+// a signal.  'unlink' is async-signal-safe, so it can run directly in
+// the signal handler.
+static volatile sig_atomic_t signal_cleanup_registered;
+static char *volatile signal_cleanup_path;
+
+void kissat_set_signal_cleanup_path (const char *path) {
+  signal_cleanup_path = (char *) path;
+  signal_cleanup_registered = path != 0;
+}
+
+void kissat_clear_signal_cleanup_path (void) {
+  signal_cleanup_registered = 0;
+  signal_cleanup_path = 0;
+}
+
+static void remove_signal_cleanup_path (void) {
+  if (!signal_cleanup_registered)
+    return;
+  const char *path = signal_cleanup_path;
+  signal_cleanup_registered = 0;
+  if (path)
+    unlink (path);
+}
 
 static void (*handler) (int);
 static volatile int caught_signal;
@@ -34,6 +60,7 @@ static void catch_signal (int sig) {
   if (caught_signal)
     return;
   caught_signal = sig;
+  remove_signal_cleanup_path ();
   assert (handler_set);
   assert (handler);
   handler (sig);
