@@ -68,7 +68,8 @@ faster_is_digit (int ch)
 
 static const char *
 parse_dimacs (kissat * solver, file * file,
-              strictness strict, uint64_t * lineno_ptr, int * max_var_ptr)
+              strictness strict, uint64_t * lineno_ptr, int * max_var_ptr,
+              uint64_t * clause_count_ptr)
 {
   read_buffer buffer;
   buffer.pos = buffer.end = 0;
@@ -307,6 +308,7 @@ parse_dimacs (kissat * solver, file * file,
   kissat_message (solver,
 		  "parsed 'p cnf %d %" PRIu64 "' header", variables, clauses);
   *max_var_ptr = variables;
+  *clause_count_ptr = clauses;
   kissat_reserve (solver, variables);
   uint64_t parsed = 0;
   int lit = 0;
@@ -433,11 +435,13 @@ parse_dimacs (kissat * solver, file * file,
 const char *
 kissat_parse_dimacs (kissat * solver,
 		     strictness strict,
-		     file * file, uint64_t * lineno_ptr, int *max_var_ptr)
+		     file * file, uint64_t * lineno_ptr, int *max_var_ptr,
+		     uint64_t *clause_count_ptr)
 {
   START (parse);
   const char *res;
-  res = parse_dimacs (solver, file, strict, lineno_ptr, max_var_ptr);
+  res = parse_dimacs (solver, file, strict, lineno_ptr, max_var_ptr,
+		      clause_count_ptr);
   if (!solver->inconsistent)
     kissat_defrag_watches (solver);
   STOP (parse);

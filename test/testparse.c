@@ -29,8 +29,9 @@ static bool test_parse (bool expect_parse_error, unsigned strict,
     FATAL ("could not open '%s' for reading", path);
   uint64_t lineno;
   int max_var;
-  const char *error =
-      kissat_parse_dimacs (solver, strict, &file, &lineno, &max_var);
+  uint64_t clause_count;
+  const char *error = kissat_parse_dimacs (solver, strict, &file, &lineno,
+                                           &max_var, &clause_count);
   if (expect_parse_error) {
     if (!error)
       FATAL ("%s parsing '%s' succeeded unexpectedly", type, path);

@@ -33,8 +33,9 @@ static void test_terminate (int bit, const char *name, int probeinit,
   tissat_verbose ("parsing '%s'", cnf);
   uint64_t lineno;
   int max_var;
-  const char *error = kissat_parse_dimacs (solver, RELAXED_PARSING, &file,
-                                           &lineno, &max_var);
+  uint64_t clause_count;
+  const char *error = kissat_parse_dimacs (
+      solver, RELAXED_PARSING, &file, &lineno, &max_var, &clause_count);
   if (error)
     FATAL ("unexpected parse error: %s", error);
   (void) error;

@@ -10,6 +10,7 @@
 #include "print.h"
 #include "proof.h"
 #include "resources.h"
+#include "runjson.h"
 #include "witness.h"
 
 #include <inttypes.h>
@@ -39,6 +40,9 @@ struct application {
   bool partial;
   bool witness;
   int max_var;
+  uint64_t header_clauses;
+  uint64_t input_bytes;
+  const char *report_path;
 };
 
 static void init_app (application *application, kissat *solver) {
@@ -203,6 +207,8 @@ static void print_complete_usage (void) {
 #endif
   printf ("  --relaxed            relaxed parsing"
           " (ignore DIMACS header)\n");
+  printf ("  --report=<file>      write deterministic JSON run report"
+          " to '<file>'\n");
   printf ("  --strict             stricter parsing"
           " (no empty header lines)\n");
   printf ("  --version            print version\n");
@@ -489,6 +495,14 @@ static bool parse_options (application *application, int argc,
         ERROR ("invalid argument in '%s' (try '-h')", arg);
     } else if (!strcmp (arg, "--partial"))
       application->partial = true;
+    else if (!strncmp (arg, "--report=", 9)) {
+      const char *path = arg + 9;
+      if (application->report_path)
+        ERROR ("multiple '--report' options");
+      if (!*path)
+        ERROR ("invalid argument in '%s' (try '-h')", arg);
+      application->report_path = path;
+    }
 #ifndef NPROOFS
     else if (LONG_FALSE_OPTION (arg, "binary"))
       application->binary = -1;
@@ -642,7 +656,9 @@ static bool parse_input (application *application) {
   kissat_message (solver, "  %s", file.path);
   kissat_line (solver);
   const char *error = kissat_parse_dimacs (
-      solver, application->strict, &file, &lineno, &application->max_var);
+      solver, application->strict, &file, &lineno, &application->max_var,
+      &application->header_clauses);
+  application->input_bytes = file.bytes;
   kissat_close_file (&file);
   if (error)
     ERROR ("%s:%" PRIu64 ": parse error: %s", file.path, lineno, error);
@@ -795,6 +811,8 @@ static int run_application (kissat *solver, int argc, char **argv,
 #ifndef NPROOFS
     close_proof (&application);
 #endif
+    // A failed run never publishes a run report, leaving any
+    // previously published complete report in place.
     return 1;
   }
 #ifndef QUIET
@@ -867,6 +885,25 @@ static int run_application (kissat *solver, int argc, char **argv,
   kissat_section (solver, "shutting down");
   kissat_message (solver, "exit %d", res);
 #endif
+  if (application.report_path) {
+    run_report report;
+    kissat_init_run_report (&report);
+    report.path = application.report_path;
+    report.input_bytes = application.input_bytes;
+    report.header_variables = application.max_var;
+    report.header_clauses = application.header_clauses;
+    report.variables_original = solver->statistics.variables_original;
+    report.clauses_original = solver->statistics.clauses_original;
+    report.exit_code = res;
+    if (res == 20)
+      report.status = "UNSATISFIABLE";
+    else if (res == 10)
+      report.status = "SATISFIABLE";
+    else
+      report.status = "UNKNOWN";
+    if (!kissat_publish_run_report (solver, &report))
+      return 1;
+  }
   return res;
 }
 

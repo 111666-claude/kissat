@@ -1,6 +1,9 @@
 Version 4.0.4
 -------------
 
+  - deterministic JSON run report via `--report=<file>` with atomic
+    publication, identical output for file and `<stdin>` input and
+    preserved across failed runs
   - fixes for kitten stand-alone usage
   - disabled fast elimination `fastel` by default
   - delayed bounded variable addition `factor` for larger formulas
