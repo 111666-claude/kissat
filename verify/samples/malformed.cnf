@@ -1,0 +1,5 @@
+c Fixed sample: header declares 3 clauses but only 2 are present.
+c A verifier must not silently accept a formula shorter than declared.
+p cnf 2 3
+1 2 0
+-1 2 0

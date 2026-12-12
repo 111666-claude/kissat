@@ -1,0 +1,4 @@
+c Fixed sample: multiple satisfying solutions
+c (x1=1,x2=0), (x1=0,x2=1) and (x1=1,x2=1) all satisfy it.
+p cnf 2 1
+1 2 0

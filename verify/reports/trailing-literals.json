@@ -1,0 +1,57 @@
+{
+  "clauses": [
+    {
+      "index": 1,
+      "literals": [
+        1,
+        2
+      ],
+      "satisfied": null,
+      "satisfied_by": null
+    }
+  ],
+  "coverage": {
+    "assignment_lines": 1,
+    "clauses_evaluated": 0,
+    "clauses_falsified": [],
+    "clauses_satisfied": 0,
+    "clauses_total": 1,
+    "conflicting_variables": [],
+    "model_terminated": true,
+    "out_of_range_variables": [
+      3
+    ],
+    "unassigned_used_variables": [],
+    "unused_declared_variables": [],
+    "variables_assigned": 3,
+    "variables_declared": 2,
+    "variables_used_in_clauses": 2
+  },
+  "failures": [
+    "witness literal 3 appears after the terminating '0'",
+    "variables [3] exceed declared variable count 2"
+  ],
+  "formula": {
+    "clauses_match_header": true,
+    "declared_clauses": 1,
+    "declared_variables": 2,
+    "max_variable_in_clauses": 2,
+    "parsed_clauses": 1
+  },
+  "oracle": "independent-clause-evaluator",
+  "schema_version": 1,
+  "solver_output": {
+    "assignment_lines": 1,
+    "sha256": "4aa773459b1d90d29251cfca618c97600f8d9b544820a01b549bb41808147cb4",
+    "status_lines": 0,
+    "terminated": true,
+    "witness_present": true
+  },
+  "solver_status_claimed": null,
+  "status_consistent_with_witness": null,
+  "submittable": false,
+  "verdict": "REJECTED",
+  "warnings": [
+    "no solver status line; verdict relies solely on the independent clause evaluator"
+  ]
+}

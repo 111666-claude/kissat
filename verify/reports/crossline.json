@@ -1,0 +1,785 @@
+{
+  "clauses": [
+    {
+      "index": 1,
+      "literals": [
+        1,
+        2
+      ],
+      "satisfied": true,
+      "satisfied_by": 1
+    },
+    {
+      "index": 2,
+      "literals": [
+        -1,
+        2
+      ],
+      "satisfied": true,
+      "satisfied_by": 2
+    },
+    {
+      "index": 3,
+      "literals": [
+        -2,
+        3
+      ],
+      "satisfied": true,
+      "satisfied_by": 3
+    },
+    {
+      "index": 4,
+      "literals": [
+        2,
+        -3
+      ],
+      "satisfied": true,
+      "satisfied_by": 2
+    },
+    {
+      "index": 5,
+      "literals": [
+        -3,
+        4
+      ],
+      "satisfied": true,
+      "satisfied_by": 4
+    },
+    {
+      "index": 6,
+      "literals": [
+        3,
+        -4
+      ],
+      "satisfied": true,
+      "satisfied_by": 3
+    },
+    {
+      "index": 7,
+      "literals": [
+        -4,
+        5
+      ],
+      "satisfied": true,
+      "satisfied_by": 5
+    },
+    {
+      "index": 8,
+      "literals": [
+        4,
+        -5
+      ],
+      "satisfied": true,
+      "satisfied_by": 4
+    },
+    {
+      "index": 9,
+      "literals": [
+        -5,
+        6
+      ],
+      "satisfied": true,
+      "satisfied_by": 6
+    },
+    {
+      "index": 10,
+      "literals": [
+        5,
+        -6
+      ],
+      "satisfied": true,
+      "satisfied_by": 5
+    },
+    {
+      "index": 11,
+      "literals": [
+        -6,
+        7
+      ],
+      "satisfied": true,
+      "satisfied_by": 7
+    },
+    {
+      "index": 12,
+      "literals": [
+        6,
+        -7
+      ],
+      "satisfied": true,
+      "satisfied_by": 6
+    },
+    {
+      "index": 13,
+      "literals": [
+        -7,
+        8
+      ],
+      "satisfied": true,
+      "satisfied_by": 8
+    },
+    {
+      "index": 14,
+      "literals": [
+        7,
+        -8
+      ],
+      "satisfied": true,
+      "satisfied_by": 7
+    },
+    {
+      "index": 15,
+      "literals": [
+        -8,
+        9
+      ],
+      "satisfied": true,
+      "satisfied_by": 9
+    },
+    {
+      "index": 16,
+      "literals": [
+        8,
+        -9
+      ],
+      "satisfied": true,
+      "satisfied_by": 8
+    },
+    {
+      "index": 17,
+      "literals": [
+        -9,
+        10
+      ],
+      "satisfied": true,
+      "satisfied_by": 10
+    },
+    {
+      "index": 18,
+      "literals": [
+        9,
+        -10
+      ],
+      "satisfied": true,
+      "satisfied_by": 9
+    },
+    {
+      "index": 19,
+      "literals": [
+        -10,
+        11
+      ],
+      "satisfied": true,
+      "satisfied_by": 11
+    },
+    {
+      "index": 20,
+      "literals": [
+        10,
+        -11
+      ],
+      "satisfied": true,
+      "satisfied_by": 10
+    },
+    {
+      "index": 21,
+      "literals": [
+        -11,
+        12
+      ],
+      "satisfied": true,
+      "satisfied_by": 12
+    },
+    {
+      "index": 22,
+      "literals": [
+        11,
+        -12
+      ],
+      "satisfied": true,
+      "satisfied_by": 11
+    },
+    {
+      "index": 23,
+      "literals": [
+        -12,
+        13
+      ],
+      "satisfied": true,
+      "satisfied_by": 13
+    },
+    {
+      "index": 24,
+      "literals": [
+        12,
+        -13
+      ],
+      "satisfied": true,
+      "satisfied_by": 12
+    },
+    {
+      "index": 25,
+      "literals": [
+        -13,
+        14
+      ],
+      "satisfied": true,
+      "satisfied_by": 14
+    },
+    {
+      "index": 26,
+      "literals": [
+        13,
+        -14
+      ],
+      "satisfied": true,
+      "satisfied_by": 13
+    },
+    {
+      "index": 27,
+      "literals": [
+        -14,
+        15
+      ],
+      "satisfied": true,
+      "satisfied_by": 15
+    },
+    {
+      "index": 28,
+      "literals": [
+        14,
+        -15
+      ],
+      "satisfied": true,
+      "satisfied_by": 14
+    },
+    {
+      "index": 29,
+      "literals": [
+        -15,
+        16
+      ],
+      "satisfied": true,
+      "satisfied_by": 16
+    },
+    {
+      "index": 30,
+      "literals": [
+        15,
+        -16
+      ],
+      "satisfied": true,
+      "satisfied_by": 15
+    },
+    {
+      "index": 31,
+      "literals": [
+        -16,
+        17
+      ],
+      "satisfied": true,
+      "satisfied_by": 17
+    },
+    {
+      "index": 32,
+      "literals": [
+        16,
+        -17
+      ],
+      "satisfied": true,
+      "satisfied_by": 16
+    },
+    {
+      "index": 33,
+      "literals": [
+        -17,
+        18
+      ],
+      "satisfied": true,
+      "satisfied_by": 18
+    },
+    {
+      "index": 34,
+      "literals": [
+        17,
+        -18
+      ],
+      "satisfied": true,
+      "satisfied_by": 17
+    },
+    {
+      "index": 35,
+      "literals": [
+        -18,
+        19
+      ],
+      "satisfied": true,
+      "satisfied_by": 19
+    },
+    {
+      "index": 36,
+      "literals": [
+        18,
+        -19
+      ],
+      "satisfied": true,
+      "satisfied_by": 18
+    },
+    {
+      "index": 37,
+      "literals": [
+        -19,
+        20
+      ],
+      "satisfied": true,
+      "satisfied_by": 20
+    },
+    {
+      "index": 38,
+      "literals": [
+        19,
+        -20
+      ],
+      "satisfied": true,
+      "satisfied_by": 19
+    },
+    {
+      "index": 39,
+      "literals": [
+        -20,
+        21
+      ],
+      "satisfied": true,
+      "satisfied_by": 21
+    },
+    {
+      "index": 40,
+      "literals": [
+        20,
+        -21
+      ],
+      "satisfied": true,
+      "satisfied_by": 20
+    },
+    {
+      "index": 41,
+      "literals": [
+        -21,
+        22
+      ],
+      "satisfied": true,
+      "satisfied_by": 22
+    },
+    {
+      "index": 42,
+      "literals": [
+        21,
+        -22
+      ],
+      "satisfied": true,
+      "satisfied_by": 21
+    },
+    {
+      "index": 43,
+      "literals": [
+        -22,
+        23
+      ],
+      "satisfied": true,
+      "satisfied_by": 23
+    },
+    {
+      "index": 44,
+      "literals": [
+        22,
+        -23
+      ],
+      "satisfied": true,
+      "satisfied_by": 22
+    },
+    {
+      "index": 45,
+      "literals": [
+        -23,
+        24
+      ],
+      "satisfied": true,
+      "satisfied_by": 24
+    },
+    {
+      "index": 46,
+      "literals": [
+        23,
+        -24
+      ],
+      "satisfied": true,
+      "satisfied_by": 23
+    },
+    {
+      "index": 47,
+      "literals": [
+        -24,
+        25
+      ],
+      "satisfied": true,
+      "satisfied_by": 25
+    },
+    {
+      "index": 48,
+      "literals": [
+        24,
+        -25
+      ],
+      "satisfied": true,
+      "satisfied_by": 24
+    },
+    {
+      "index": 49,
+      "literals": [
+        -25,
+        26
+      ],
+      "satisfied": true,
+      "satisfied_by": 26
+    },
+    {
+      "index": 50,
+      "literals": [
+        25,
+        -26
+      ],
+      "satisfied": true,
+      "satisfied_by": 25
+    },
+    {
+      "index": 51,
+      "literals": [
+        -26,
+        27
+      ],
+      "satisfied": true,
+      "satisfied_by": 27
+    },
+    {
+      "index": 52,
+      "literals": [
+        26,
+        -27
+      ],
+      "satisfied": true,
+      "satisfied_by": 26
+    },
+    {
+      "index": 53,
+      "literals": [
+        -27,
+        28
+      ],
+      "satisfied": true,
+      "satisfied_by": 28
+    },
+    {
+      "index": 54,
+      "literals": [
+        27,
+        -28
+      ],
+      "satisfied": true,
+      "satisfied_by": 27
+    },
+    {
+      "index": 55,
+      "literals": [
+        -28,
+        29
+      ],
+      "satisfied": true,
+      "satisfied_by": 29
+    },
+    {
+      "index": 56,
+      "literals": [
+        28,
+        -29
+      ],
+      "satisfied": true,
+      "satisfied_by": 28
+    },
+    {
+      "index": 57,
+      "literals": [
+        -29,
+        30
+      ],
+      "satisfied": true,
+      "satisfied_by": 30
+    },
+    {
+      "index": 58,
+      "literals": [
+        29,
+        -30
+      ],
+      "satisfied": true,
+      "satisfied_by": 29
+    },
+    {
+      "index": 59,
+      "literals": [
+        -30,
+        31
+      ],
+      "satisfied": true,
+      "satisfied_by": 31
+    },
+    {
+      "index": 60,
+      "literals": [
+        30,
+        -31
+      ],
+      "satisfied": true,
+      "satisfied_by": 30
+    },
+    {
+      "index": 61,
+      "literals": [
+        -31,
+        32
+      ],
+      "satisfied": true,
+      "satisfied_by": 32
+    },
+    {
+      "index": 62,
+      "literals": [
+        31,
+        -32
+      ],
+      "satisfied": true,
+      "satisfied_by": 31
+    },
+    {
+      "index": 63,
+      "literals": [
+        -32,
+        33
+      ],
+      "satisfied": true,
+      "satisfied_by": 33
+    },
+    {
+      "index": 64,
+      "literals": [
+        32,
+        -33
+      ],
+      "satisfied": true,
+      "satisfied_by": 32
+    },
+    {
+      "index": 65,
+      "literals": [
+        -33,
+        34
+      ],
+      "satisfied": true,
+      "satisfied_by": 34
+    },
+    {
+      "index": 66,
+      "literals": [
+        33,
+        -34
+      ],
+      "satisfied": true,
+      "satisfied_by": 33
+    },
+    {
+      "index": 67,
+      "literals": [
+        -34,
+        35
+      ],
+      "satisfied": true,
+      "satisfied_by": 35
+    },
+    {
+      "index": 68,
+      "literals": [
+        34,
+        -35
+      ],
+      "satisfied": true,
+      "satisfied_by": 34
+    },
+    {
+      "index": 69,
+      "literals": [
+        -35,
+        36
+      ],
+      "satisfied": true,
+      "satisfied_by": 36
+    },
+    {
+      "index": 70,
+      "literals": [
+        35,
+        -36
+      ],
+      "satisfied": true,
+      "satisfied_by": 35
+    },
+    {
+      "index": 71,
+      "literals": [
+        -36,
+        37
+      ],
+      "satisfied": true,
+      "satisfied_by": 37
+    },
+    {
+      "index": 72,
+      "literals": [
+        36,
+        -37
+      ],
+      "satisfied": true,
+      "satisfied_by": 36
+    },
+    {
+      "index": 73,
+      "literals": [
+        -37,
+        38
+      ],
+      "satisfied": true,
+      "satisfied_by": 38
+    },
+    {
+      "index": 74,
+      "literals": [
+        37,
+        -38
+      ],
+      "satisfied": true,
+      "satisfied_by": 37
+    },
+    {
+      "index": 75,
+      "literals": [
+        -38,
+        39
+      ],
+      "satisfied": true,
+      "satisfied_by": 39
+    },
+    {
+      "index": 76,
+      "literals": [
+        38,
+        -39
+      ],
+      "satisfied": true,
+      "satisfied_by": 38
+    },
+    {
+      "index": 77,
+      "literals": [
+        -39,
+        40
+      ],
+      "satisfied": true,
+      "satisfied_by": 40
+    },
+    {
+      "index": 78,
+      "literals": [
+        39,
+        -40
+      ],
+      "satisfied": true,
+      "satisfied_by": 39
+    }
+  ],
+  "coverage": {
+    "assignment_lines": 2,
+    "clauses_evaluated": 78,
+    "clauses_falsified": [],
+    "clauses_satisfied": 78,
+    "clauses_total": 78,
+    "conflicting_variables": [],
+    "model_terminated": true,
+    "out_of_range_variables": [],
+    "unassigned_used_variables": [],
+    "unused_declared_variables": [],
+    "variables_assigned": 40,
+    "variables_declared": 40,
+    "variables_used_in_clauses": 40
+  },
+  "failures": [],
+  "formula": {
+    "clauses_match_header": true,
+    "declared_clauses": 78,
+    "declared_variables": 40,
+    "max_variable_in_clauses": 40,
+    "parsed_clauses": 78
+  },
+  "model": {
+    "1": true,
+    "10": true,
+    "11": true,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true,
+    "16": true,
+    "17": true,
+    "18": true,
+    "19": true,
+    "2": true,
+    "20": true,
+    "21": true,
+    "22": true,
+    "23": true,
+    "24": true,
+    "25": true,
+    "26": true,
+    "27": true,
+    "28": true,
+    "29": true,
+    "3": true,
+    "30": true,
+    "31": true,
+    "32": true,
+    "33": true,
+    "34": true,
+    "35": true,
+    "36": true,
+    "37": true,
+    "38": true,
+    "39": true,
+    "4": true,
+    "40": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true
+  },
+  "oracle": "independent-clause-evaluator",
+  "schema_version": 1,
+  "solver_output": {
+    "assignment_lines": 2,
+    "sha256": "ed5bbaa55d2f28004520fb5c5a19f7199e2ec6cfdd5c6e9766383abcd4971f0a",
+    "status_lines": 1,
+    "terminated": true,
+    "witness_present": true
+  },
+  "solver_status_claimed": "SATISFIABLE",
+  "status_consistent_with_witness": true,
+  "submittable": true,
+  "verdict": "VERIFIED",
+  "warnings": []
+}

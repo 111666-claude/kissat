@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "index": 1,
+      "literals": [
+        1
+      ],
+      "satisfied": null,
+      "satisfied_by": null
+    },
+    {
+      "index": 2,
+      "literals": [
+        -1
+      ],
+      "satisfied": null,
+      "satisfied_by": null
+    }
+  ],
+  "coverage": {
+    "assignment_lines": 0,
+    "clauses_evaluated": 0,
+    "clauses_falsified": [],
+    "clauses_satisfied": 0,
+    "clauses_total": 2,
+    "conflicting_variables": [],
+    "model_terminated": false,
+    "out_of_range_variables": [],
+    "unassigned_used_variables": [
+      1
+    ],
+    "unused_declared_variables": [],
+    "variables_assigned": 0,
+    "variables_declared": 1,
+    "variables_used_in_clauses": 1
+  },
+  "failures": [
+    "status 'UNSATISFIABLE' claimed: no model to verify; independent clause evaluation is not applicable"
+  ],
+  "formula": {
+    "clauses_match_header": true,
+    "declared_clauses": 2,
+    "declared_variables": 1,
+    "max_variable_in_clauses": 1,
+    "parsed_clauses": 2
+  },
+  "oracle": "independent-clause-evaluator",
+  "schema_version": 1,
+  "solver_output": {
+    "assignment_lines": 0,
+    "sha256": "eab78fa79c37d38d278c4327d61e53f25fb1bb107231da7c4a3a39812dd928f3",
+    "status_lines": 1,
+    "terminated": false,
+    "witness_present": false
+  },
+  "solver_status_claimed": "UNSATISFIABLE",
+  "status_consistent_with_witness": true,
+  "submittable": false,
+  "verdict": "NOT_APPLICABLE",
+  "warnings": []
+}

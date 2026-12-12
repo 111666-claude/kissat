@@ -1,0 +1,6 @@
+c Fixed sample: 8 declared variables, only 1..3 occur in clauses.
+c Variables 4..8 are unused; a legal model may omit them.
+p cnf 8 3
+1 2 0
+-1 3 0
+-2 -3 0

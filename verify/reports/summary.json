@@ -1,0 +1,229 @@
+{
+  "cases": [
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "crossline",
+      "ok": true
+    },
+    {
+      "detail": "independent re-evaluation falsified []",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "crossline-oracle",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused",
+      "ok": true
+    },
+    {
+      "detail": "independent re-evaluation falsified []",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused-oracle",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi",
+      "ok": true
+    },
+    {
+      "detail": "independent re-evaluation falsified []",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi-oracle",
+      "ok": true
+    },
+    {
+      "detail": "verdict=NOT_APPLICABLE submittable=False",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unsat",
+      "ok": true
+    },
+    {
+      "detail": "solver status/witness unchanged: True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "crossline-solver",
+      "ok": true
+    },
+    {
+      "detail": "solver status/witness unchanged: True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused-solver",
+      "ok": true
+    },
+    {
+      "detail": "solver status/witness unchanged: True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi-solver",
+      "ok": true
+    },
+    {
+      "detail": "solver status/witness unchanged: True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unsat-solver",
+      "ok": true
+    },
+    {
+      "detail": "assignment spans 2 'v' lines",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "crossline-wrap",
+      "ok": true
+    },
+    {
+      "detail": "declared=8 unused=[4, 5, 6, 7, 8] assigned=8",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused-vars",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused-omitted",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unused-partial",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi-a",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi-b",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "multi-c",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "functional_correctness_and_compatibility",
+      "name": "unsat-bogus",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "bad-model",
+      "ok": true
+    },
+    {
+      "detail": "rejected report exposes no model",
+      "gate": "state_lifecycle",
+      "name": "bad-model-no-partial",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "partial-model",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "conflicting-model",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "truncated-model",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "out-of-range",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "garbage-token",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "state_lifecycle",
+      "name": "tabs-accepted",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "trailing-literals",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "double-terminator",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "no-witness",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "falsified-clause",
+      "ok": true
+    },
+    {
+      "detail": "verdict=REJECTED submittable=False",
+      "gate": "state_lifecycle",
+      "name": "bad-formula",
+      "ok": true
+    },
+    {
+      "detail": "verdict=VERIFIED submittable=True",
+      "gate": "state_lifecycle",
+      "name": "retry-after-reject",
+      "ok": true
+    },
+    {
+      "detail": "corrected model verified and submittable",
+      "gate": "state_lifecycle",
+      "name": "retry-independent",
+      "ok": true
+    }
+  ],
+  "corpus_sweep": null,
+  "failures": [],
+  "gates": {
+    "functional_correctness_and_compatibility": {
+      "checked": 19,
+      "passed": true
+    },
+    "state_lifecycle": {
+      "checked": 15,
+      "passed": true
+    }
+  },
+  "oracle": "independent-clause-evaluator",
+  "passed": true,
+  "samples": [
+    "crossline",
+    "multi",
+    "unsat",
+    "unused"
+  ],
+  "schema_version": 1
+}

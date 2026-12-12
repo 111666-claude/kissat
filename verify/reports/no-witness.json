@@ -1,0 +1,55 @@
+{
+  "clauses": [
+    {
+      "index": 1,
+      "literals": [
+        1,
+        2
+      ],
+      "satisfied": null,
+      "satisfied_by": null
+    }
+  ],
+  "coverage": {
+    "assignment_lines": 0,
+    "clauses_evaluated": 0,
+    "clauses_falsified": [],
+    "clauses_satisfied": 0,
+    "clauses_total": 1,
+    "conflicting_variables": [],
+    "model_terminated": false,
+    "out_of_range_variables": [],
+    "unassigned_used_variables": [
+      1,
+      2
+    ],
+    "unused_declared_variables": [],
+    "variables_assigned": 0,
+    "variables_declared": 2,
+    "variables_used_in_clauses": 2
+  },
+  "failures": [
+    "no model found in solver output"
+  ],
+  "formula": {
+    "clauses_match_header": true,
+    "declared_clauses": 1,
+    "declared_variables": 2,
+    "max_variable_in_clauses": 2,
+    "parsed_clauses": 1
+  },
+  "oracle": "independent-clause-evaluator",
+  "schema_version": 1,
+  "solver_output": {
+    "assignment_lines": 0,
+    "sha256": "3fce8455f4a0384f45e55f76fa5e229341b4eaf3d7cf9018750c38f900eb2314",
+    "status_lines": 1,
+    "terminated": false,
+    "witness_present": false
+  },
+  "solver_status_claimed": "SATISFIABLE",
+  "status_consistent_with_witness": false,
+  "submittable": false,
+  "verdict": "REJECTED",
+  "warnings": []
+}

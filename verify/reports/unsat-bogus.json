@@ -1,0 +1,63 @@
+{
+  "clauses": [
+    {
+      "index": 1,
+      "literals": [
+        1
+      ],
+      "satisfied": true,
+      "satisfied_by": 1
+    },
+    {
+      "index": 2,
+      "literals": [
+        -1
+      ],
+      "satisfied": false,
+      "satisfied_by": null
+    }
+  ],
+  "coverage": {
+    "assignment_lines": 1,
+    "clauses_evaluated": 2,
+    "clauses_falsified": [
+      2
+    ],
+    "clauses_satisfied": 1,
+    "clauses_total": 2,
+    "conflicting_variables": [],
+    "model_terminated": true,
+    "out_of_range_variables": [],
+    "unassigned_used_variables": [],
+    "unused_declared_variables": [],
+    "variables_assigned": 1,
+    "variables_declared": 1,
+    "variables_used_in_clauses": 1
+  },
+  "failures": [
+    "clauses [2] not satisfied by the model"
+  ],
+  "formula": {
+    "clauses_match_header": true,
+    "declared_clauses": 2,
+    "declared_variables": 1,
+    "max_variable_in_clauses": 1,
+    "parsed_clauses": 2
+  },
+  "oracle": "independent-clause-evaluator",
+  "schema_version": 1,
+  "solver_output": {
+    "assignment_lines": 1,
+    "sha256": "9c84caa4bb33b0b7a6b82ad46a1af49f33fd6089a141d26810602bbd6056f27f",
+    "status_lines": 1,
+    "terminated": true,
+    "witness_present": true
+  },
+  "solver_status_claimed": "UNSATISFIABLE",
+  "status_consistent_with_witness": false,
+  "submittable": false,
+  "verdict": "REJECTED",
+  "warnings": [
+    "solver status 'UNSATISFIABLE' contradicts a provided witness; verdict relies solely on the independent clause evaluator"
+  ]
+}
