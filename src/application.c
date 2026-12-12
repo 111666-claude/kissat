@@ -641,11 +641,29 @@ static bool parse_input (application *application) {
   kissat_line (solver);
   kissat_message (solver, "  %s", file.path);
   kissat_line (solver);
-  const char *error = kissat_parse_dimacs (
-      solver, application->strict, &file, &lineno, &application->max_var);
+  kissat_parse_diagnostics diagnostics;
+  const char *error = kissat_parse_dimacs_diagnostics (
+      solver, application->strict, &file, &lineno, &application->max_var,
+      &diagnostics);
   kissat_close_file (&file);
-  if (error)
+  if (error) {
+    // The human-readable line stays exactly as before.  Structured fields
+    // are emitted as one bare JSON object on its own stderr line, derived
+    // from the parser's own character positions and never from the
+    // diagnostic text, so automated batch users can parse them directly
+    // while interactive users still see the original message.  Parsing
+    // stops at the first error, so this is the only record for the input
+    // and a later error can never overwrite an earlier position.
+    fprintf (stderr,
+             "{\"type\":\"parse-error\",\"line\":%" PRIu64
+             ",\"column\":%" PRIu64 ",\"category\":\"%s\""
+             ",\"first_error\":%s}\n",
+             diagnostics.line, diagnostics.column,
+             kissat_parse_category_name (diagnostics.category),
+             diagnostics.first_error ? "true" : "false");
+    fflush (stderr);
     ERROR ("%s:%" PRIu64 ": parse error: %s", file.path, lineno, error);
+  }
 #ifndef QUIET
   kissat_message (solver, "closing input after reading %s",
                   FORMAT_BYTES (file.bytes));

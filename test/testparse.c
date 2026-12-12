@@ -2,6 +2,8 @@
 #include "../src/parse.h"
 
 #include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "test.h"
 
@@ -24,7 +26,7 @@ static bool test_parse (bool expect_parse_error, unsigned strict,
                   expect_parse_error ? "in" : "", path, type);
   kissat *solver = kissat_init ();
   tissat_init_solver (solver);
-  file file;
+  struct file file;
   if (!kissat_open_to_read_file (&file, path))
     FATAL ("could not open '%s' for reading", path);
   uint64_t lineno;
@@ -146,9 +148,185 @@ static void test_parse_coverage (void) {
 #undef PARSE
 }
 
+// Verify the structured diagnostics against an independent character
+// position table.  Each sample is a small in-memory DIMACS text together
+// with the expected (1-based) line, column and stable category of the first
+// error.  Positions are absolute character offsets, not derived from any
+// diagnostic string.
+
+typedef struct expected_parse_error {
+  const char *text;
+  unsigned strict;
+  kissat_parse_category category;
+  uint64_t line;
+  uint64_t column;
+  const char *what;
+} expected_parse_error;
+
+static const expected_parse_error expected_parse_errors[] = {
+    // Bad header: 'p' not followed by a space.
+    {"pcnf 1 1\n0\n", NORMAL_PARSING, KISSAT_PARSE_BAD_HEADER, 1, 2,
+     "bad header after 'p'"},
+    // Bad header: non-digit where the maximum variable is expected.
+    {"p cnf x 1\n0\n", NORMAL_PARSING, KISSAT_PARSE_BAD_HEADER, 1, 7,
+     "bad maximum variable"},
+    // Bad header: header must be terminated by a new-line.
+    {"p cnf 1 1 x\n0\n", NORMAL_PARSING, KISSAT_PARSE_BAD_HEADER, 1, 11,
+     "bad character after clause count"},
+    // Missing trailing zero at end-of-file.
+    {"p cnf 1 1\n1\n", NORMAL_PARSING, KISSAT_PARSE_MISSING_TRAILING_ZERO,
+     3, 1, "missing trailing zero at eof"},
+    // Missing trailing zero with trailing blank lines.
+    {"p cnf 1 1\n1\n\n", NORMAL_PARSING, KISSAT_PARSE_MISSING_TRAILING_ZERO,
+     4, 1, "missing trailing zero after blank line"},
+    // Illegal literal: a letter where a digit or '-' is expected.
+    {"p cnf 1 1\n  x\n0\n", NORMAL_PARSING, KISSAT_PARSE_INVALID_LITERAL, 2,
+     3, "letter instead of literal"},
+    // Illegal literal: '-' must be followed by a non-zero digit.
+    {"p cnf 1 1\n-0\n0\n", NORMAL_PARSING, KISSAT_PARSE_INVALID_LITERAL, 2,
+     2, "minus followed by zero"},
+    // Illegal literal: lone '-' at end-of-file.
+    {"p cnf 1 1\n-", NORMAL_PARSING, KISSAT_PARSE_EOF_AFTER_SIGN, 2, 2,
+     "eof after sign"},
+    // Variable index out of range: points at the first character of the
+    // literal on the second line.
+    {"p cnf 2 1\n3 0\n", NORMAL_PARSING, KISSAT_PARSE_VARIABLE_OUT_OF_RANGE,
+     2, 1, "variable out of range"},
+    // Variable index out of range after leading white space: column of the
+    // literal, not of the new-line.
+    {"p cnf 2 1\n  3 0\n", NORMAL_PARSING,
+     KISSAT_PARSE_VARIABLE_OUT_OF_RANGE, 2, 3,
+     "variable out of range after blanks"},
+    // Variable index numerically too large.
+    {"p cnf 1 1\n1073741824 0\n", NORMAL_PARSING,
+     KISSAT_PARSE_VARIABLE_INDEX_TOO_LARGE, 2, 10,
+     "variable index too large"},
+    // Too many clauses: the offending literal is the extra trailing zero
+    // token on the second body line.
+    {"p cnf 1 0\n1 0\n0\n", NORMAL_PARSING, KISSAT_PARSE_TOO_MANY_CLAUSES,
+     2, 3, "too many clauses"},
+    // Unterminated carriage return: points at the character after '\r'.
+    {"p cnf 1 1\n1\rx", NORMAL_PARSING,
+     KISSAT_PARSE_CARRIAGE_RETURN_WITHOUT_NEWLINE, 2, 3,
+     "carriage return without newline"},
+    // A first error must not be replaced by a later one: the bad header
+    // character comes before the illegal literal.
+    {"p cnf 1 1 x\nx\n", NORMAL_PARSING, KISSAT_PARSE_BAD_HEADER, 1, 11,
+     "first error wins"},
+    // Unexpected line start before the header.
+    {"x\np cnf 1 1\n0\n", NORMAL_PARSING,
+     KISSAT_PARSE_UNEXPECTED_LINE_START, 1, 1, "unexpected line start"},
+    // Empty file.
+    {"", NORMAL_PARSING, KISSAT_PARSE_EMPTY_FILE, 1, 1, "empty file"},
+    // End-of-file before the header (comment line consumed, no header).
+    {"c comment\n", NORMAL_PARSING, KISSAT_PARSE_EOF_BEFORE_HEADER, 2, 1,
+     "eof before header"},
+};
+
+static const size_t size_expected_parse_errors =
+    sizeof expected_parse_errors / sizeof *expected_parse_errors;
+
+static void check_parse_error (const expected_parse_error *expected) {
+  kissat *solver = kissat_init ();
+  tissat_init_solver (solver);
+  struct file file;
+  FILE *stream = tmpfile ();
+  if (!stream)
+    FATAL ("could not create temporary stream for '%s'", expected->what);
+  fwrite (expected->text, 1, strlen (expected->text), stream);
+  rewind (stream);
+  kissat_read_already_open_file (&file, stream, "<memory>");
+  uint64_t lineno;
+  int max_var;
+  kissat_parse_diagnostics diag;
+  const char *error = kissat_parse_dimacs_diagnostics (
+      solver, (strictness) expected->strict, &file, &lineno, &max_var,
+      &diag);
+  kissat_close_file (&file);
+  fclose (stream);
+  if (!error)
+    FATAL ("expected a parse error for '%s'", expected->what);
+  if (!diag.error)
+    FATAL ("structured error flag not set for '%s'", expected->what);
+  if (!diag.first_error)
+    FATAL ("structured first-error flag not set for '%s'", expected->what);
+  if (diag.category != expected->category)
+    FATAL ("'%s' reported category '%s' and not '%s'", expected->what,
+           kissat_parse_category_name (diag.category),
+           kissat_parse_category_name (expected->category));
+  if (diag.line != expected->line)
+    FATAL ("'%s' reported line %" PRIu64 " and not %" PRIu64,
+           expected->what, diag.line, expected->line);
+  if (diag.column != expected->column)
+    FATAL ("'%s' reported column %" PRIu64 " and not %" PRIu64,
+           expected->what, diag.column, expected->column);
+  // Repeated runs on the same input must produce identical fields.
+  for (unsigned repeat = 0; repeat != 3; repeat++) {
+    kissat *again = kissat_init ();
+    tissat_init_solver (again);
+    struct file repeat_file;
+    FILE *repeat_stream = tmpfile ();
+    if (!repeat_stream)
+      FATAL ("could not create temporary stream for '%s'", expected->what);
+    fwrite (expected->text, 1, strlen (expected->text), repeat_stream);
+    rewind (repeat_stream);
+    kissat_read_already_open_file (&repeat_file, repeat_stream, "<memory>");
+    kissat_parse_diagnostics again_diag;
+    const char *again_error = kissat_parse_dimacs_diagnostics (
+        again, (strictness) expected->strict, &repeat_file, &lineno,
+        &max_var, &again_diag);
+    kissat_close_file (&repeat_file);
+    fclose (repeat_stream);
+    if (!again_error)
+      FATAL ("repeated parse of '%s' did not fail", expected->what);
+    if (again_diag.line != diag.line || again_diag.column != diag.column ||
+        again_diag.category != diag.category ||
+        again_diag.error != diag.error ||
+        again_diag.first_error != diag.first_error)
+      FATAL ("repeated parse of '%s' changed the diagnostics",
+             expected->what);
+    kissat_release (again);
+  }
+  // A successful parse of a fresh, legal input after a failure must be
+  // independent of the failed state.
+  kissat *fresh = kissat_init ();
+  tissat_init_solver (fresh);
+  struct file ok_file;
+  static const char legal[] = "p cnf 1 1\n-1 0\n";
+  FILE *legal_stream = tmpfile ();
+  if (!legal_stream)
+    FATAL ("could not create temporary stream for legal input");
+  fwrite (legal, 1, strlen (legal), legal_stream);
+  rewind (legal_stream);
+  kissat_read_already_open_file (&ok_file, legal_stream, "<memory>");
+  kissat_parse_diagnostics ok_diag;
+  const char *ok_error = kissat_parse_dimacs_diagnostics (
+      fresh, (strictness) expected->strict, &ok_file, &lineno, &max_var,
+      &ok_diag);
+  kissat_close_file (&ok_file);
+  fclose (legal_stream);
+  if (ok_error)
+    FATAL ("legal input after '%s' failed with '%s'", expected->what,
+           ok_error);
+  if (ok_diag.error || ok_diag.first_error)
+    FATAL ("successful parse after '%s' kept a stale diagnostic",
+           expected->what);
+  if (ok_diag.category != KISSAT_PARSE_NO_ERROR)
+    FATAL ("successful parse after '%s' kept a stale category",
+           expected->what);
+  kissat_release (fresh);
+  kissat_release (solver);
+}
+
+static void test_parse_diagnostics (void) {
+  for (size_t i = 0; i != size_expected_parse_errors; i++)
+    check_parse_error (expected_parse_errors + i);
+}
+
 void tissat_schedule_parse (void) {
   if (tissat_found_test_directory)
     SCHEDULE_FUNCTION (test_parse_errors);
   if (tissat_found_test_directory)
     SCHEDULE_FUNCTION (test_parse_coverage);
+  SCHEDULE_FUNCTION (test_parse_diagnostics);
 }
